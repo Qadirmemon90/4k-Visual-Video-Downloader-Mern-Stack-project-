@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="4K Visual logo">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00d4a8"/></linearGradient></defs>
+  <rect width="512" height="512" rx="120" fill="#0b1020"/>
+  <path d="M91 112h72v116h92V112h72v116h54v66h-54v106h-72V294H91V112zm72 62v54h43l-43-54z" fill="url(#g)"/>
+  <path d="M354 112h67l-64 135 70 153h-70l-62-150 59-138z" fill="#f7f8ff"/>
+</svg>

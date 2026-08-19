@@ -1,0 +1,28 @@
+{
+  "name": "4k-visual-video-downloader",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["client", "server", "shared"],
+  "scripts": {
+    "dev": "node scripts/dev-preflight.mjs && concurrently -n client,server -c cyan,magenta \"npm run dev -w @4k/client\" \"npm run dev -w @4k/server\"",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-production.ps1",
+    "start": "npm run start -w @4k/server",
+    "lint": "eslint client/src server/src shared/src *.ts *.mjs",
+    "typecheck": "npm run build -w @4k/shared && npm run typecheck -w @4k/client && npm run typecheck -w @4k/server",
+    "test": "vitest run",
+    "build:cpanel": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-cpanel.ps1",
+    "check:production": "node scripts/check-production.mjs",
+    "validate:json": "node scripts/validate-json.mjs",
+    "verify": "npm run validate:json && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:production",
+    "seed:admin": "npm run seed:admin -w @4k/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.34.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.34.0",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.41.0",
+    "vitest": "^3.2.4"
+  },
+  "engines": { "node": ">=20.19.0", "npm": ">=10.0.0" }
+}
