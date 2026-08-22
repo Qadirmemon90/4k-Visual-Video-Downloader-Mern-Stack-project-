@@ -31,6 +31,10 @@ export function sessionCookieName(env: Environment) {
   return env.NODE_ENV === 'production' ? '__Host-admin_session' : 'admin_session';
 }
 
+function sessionSameSite(env: Environment) {
+  return env.NODE_ENV === 'production' ? 'none' as const : 'strict' as const;
+}
+
 export function hashPrivateValue(env: Environment, value: string) {
   return hmac(env.SESSION_SECRET, value);
 }
@@ -55,7 +59,7 @@ export async function createAdminSession(env: Environment, req: Request, res: Re
   res.cookie(sessionCookieName(env), token, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: sessionSameSite(env),
     path: '/',
     maxAge: SESSION_MS,
   });
@@ -63,7 +67,7 @@ export async function createAdminSession(env: Environment, req: Request, res: Re
 }
 
 export function clearAdminCookie(env: Environment, res: Response) {
-  res.clearCookie(sessionCookieName(env), { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/' });
+  res.clearCookie(sessionCookieName(env), { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: sessionSameSite(env), path: '/' });
 }
 
 export function requireAdmin(env: Environment): RequestHandler {

@@ -23,7 +23,7 @@ import { DownloadJob } from './models/download-job.js';
 import { decryptJobUrl, encryptJobUrl } from './security/job-crypto.js';
 import { hashPrivateValue } from './security/admin-auth.js';
 
-export function createApp(env: Environment) {
+export function createApp(env: Environment, connectDatabase?: () => Promise<void>) {
   const app = express();
   const activeProviderRequests = new Map<Platform, number>();
   const acquireProviderSlot = (platform: Platform, limit: number) => {
@@ -54,14 +54,22 @@ export function createApp(env: Environment) {
   app.use(compression());
   app.use(express.json({ limit: '16kb', strict: true }));
 
+  app.get('/', (_req, res) => res.json({ success: true, message: '4K Visual Backend API is running' }));
+
   app.get('/api/health/live', (_req, res) => res.json({ status: 'ok', uptimeSeconds: Math.floor(process.uptime()) }));
   app.get('/api/health/ready', (_req, res) => {
     const mongoReady = mongoose.connection.readyState === 1;
     res.status(mongoReady ? 200 : 503).json({ status: mongoReady ? 'ok' : 'unavailable', checks: { api: 'up', mongodb: mongoReady ? 'up' : 'down' } });
   });
 
-  const requireDatabase: RequestHandler = (req, res, next) => {
-    if (mongoose.connection.readyState === 1) { next(); return; }
+  const requireDatabase: RequestHandler = async (req, res, next) => {
+    try {
+      await connectDatabase?.();
+      if (mongoose.connection.readyState === 1) { next(); return; }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown database connection error';
+      req.log.warn({ error: message }, 'Database unavailable');
+    }
     res.set('Retry-After', '10').status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'The database is starting or unavailable. Please try again shortly.', requestId: req.id } });
   };
   app.use('/api/public', requireDatabase, createPublicRouter(env));

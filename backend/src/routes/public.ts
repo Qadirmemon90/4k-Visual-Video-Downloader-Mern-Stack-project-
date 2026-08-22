@@ -22,6 +22,7 @@ const clientErrorSchema = z.object({
 }).strict();
 
 function visitorCookieName(env: Environment) { return env.NODE_ENV === 'production' ? '__Host-visitor_id' : 'visitor_id'; }
+function visitorSameSite(env: Environment) { return env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const; }
 function cookieValue(header: string | undefined, name: string) {
   for (const item of header?.split(';') ?? []) {
     const position = item.indexOf('=');
@@ -92,7 +93,7 @@ export function createPublicRouter(env: Environment) {
     if (!token) {
       token = crypto.randomBytes(32).toString('base64url');
       const signature = hashPrivateValue(env, token);
-      res.cookie(name, `${token}.${signature}`, { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 365 * 24 * 60 * 60_000 });
+      res.cookie(name, `${token}.${signature}`, { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: visitorSameSite(env), path: '/', maxAge: 365 * 24 * 60 * 60_000 });
     }
     const now = new Date();
     await Visitor.findOneAndUpdate(
