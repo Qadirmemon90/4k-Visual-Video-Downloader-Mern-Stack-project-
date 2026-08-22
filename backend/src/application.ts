@@ -36,7 +36,18 @@ export function createApp(env: Environment, connectDatabase?: () => Promise<void
       else activeProviderRequests.delete(platform);
     };
   };
-  const logger = pino({ level: env.LOG_LEVEL, redact: ['req.headers.cookie', 'req.headers.authorization', 'password', 'token'] });
+  const logger = pino({
+    level: env.LOG_LEVEL,
+    redact: [
+      'req.headers.cookie',
+      'req.headers.authorization',
+      "req.headers['x-vercel-oidc-token']",
+      "req.headers['x-vercel-proxy-signature']",
+      'req.headers.forwarded',
+      'password',
+      'token',
+    ],
+  });
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -57,7 +68,8 @@ export function createApp(env: Environment, connectDatabase?: () => Promise<void
   app.get('/', (_req, res) => res.json({ success: true, message: '4K Visual Backend API is running' }));
 
   app.get('/api/health/live', (_req, res) => res.json({ status: 'ok', uptimeSeconds: Math.floor(process.uptime()) }));
-  app.get('/api/health/ready', (_req, res) => {
+  app.get('/api/health/ready', async (_req, res) => {
+    try { await connectDatabase?.(); } catch { /* Report dependency state below. */ }
     const mongoReady = mongoose.connection.readyState === 1;
     res.status(mongoReady ? 200 : 503).json({ status: mongoReady ? 'ok' : 'unavailable', checks: { api: 'up', mongodb: mongoReady ? 'up' : 'down' } });
   });
