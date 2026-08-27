@@ -3,6 +3,7 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import type { Express } from 'express';
 import express from 'express';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 import { createApp } from './application.js';
 import { loadEnvironment } from './config/env.js';
 import { configureMongoDns, disconnectDatabase, ensureDatabaseConnection } from './database.js';
@@ -15,6 +16,11 @@ configureMongoDns(env);
 
 const connectDatabase = () => ensureDatabaseConnection(env);
 const app: Express = createApp(env, connectDatabase);
+
+// Initialize Vercel Speed Insights when deployed on Vercel
+if (process.env.VERCEL === '1') {
+  injectSpeedInsights();
+}
 
 // Keep a direct framework reference in the canonical entrypoint for Vercel's
 // zero-configuration Express detector. The application factory owns setup.
