@@ -12,6 +12,7 @@
     "seed:admin": "tsx src/scripts/seed-admin.ts"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.0.0",
     "argon2": "^0.44.0",
     "compression": "^1.8.1",
     "cors": "^2.8.5",
